@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة مخزون الصيدلية</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+        }
+        /* Custom scrollbar for better look */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <div id="app" class="flex h-screen overflow-hidden">
+        
+        <!-- Sidebar -->
+        <aside class="w-64 bg-teal-800 text-white flex-shrink-0 hidden md:flex flex-col shadow-xl">
+            <div class="p-6 border-b border-teal-700 flex items-center gap-3">
+                <div class="bg-white text-teal-800 p-2 rounded-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                    </svg>
+                </div>
+                <h1 class="text-xl font-bold">صيدليتي</h1>
+            </div>
+            
+            <nav class="flex-1 p-4 space-y-2">
+                <button onclick="app.setView('dashboard')" id="nav-dashboard" class="w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors bg-teal-700 text-white shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                    </svg>
+                    <span>لوحة التحكم</span>
+                </button>
+                <button onclick="app.setView('inventory')" id="nav-inventory" class="w-full flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-teal-700/50 transition-colors text-teal-100 hover:text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                    </svg>
+                    <span>المخزون</span>
+                </button>
+                <button onclick="app.setView('reports')" id="nav-reports" class="w-full flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-teal-700/50 transition-colors text-teal-100 hover:text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                    </svg>
+                    <span>التقارير</span>
+                </button>
+            </nav>
+
+            <div class="p-4 border-t border-teal-700">
+                <button onclick="app.resetData()" class="text-xs text-teal-300 hover:text-white underline">إعادة تعيين البيانات</button>
+                <div class="mt-2 text-xs text-teal-400">الإصدار 1.0.0</div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 flex flex-col overflow-hidden bg-slate-50 relative">
+            
+            <!-- Mobile Header -->
+            <header class="bg-white shadow-sm z-10 p-4 flex md:hidden items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="bg-teal-800 text-white p-1 rounded">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                        </svg>
+                    </div>
+                    <h1 class="font-bold text-teal-800">صيدليتي</h1>
+                </div>
+                <button onclick="document.querySelector('aside').classList.toggle('hidden'); document.querySelector('aside').classList.toggle('absolute'); document.querySelector('aside').classList.toggle('z-50'); document.querySelector('aside').classList.toggle('h-full');" class="text-slate-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+            </header>
+
+            <!-- Dashboard View -->
+            <div id="view-dashboard" class="flex-1 overflow-auto p-6 space-y-6">
+                <header class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-800">لوحة التحكم</h2>
+                        <p class="text-slate-500">نظرة عامة على حالة الصيدلية</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="current-date" class="bg-white px-3 py-1 rounded shadow-sm text-sm font-medium text-slate-600"></span>
+                    </div>
+                </header>
+
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-100 flex items-center justify-between">
+                        <div>
+                            <p class="text-slate-500 text-sm mb-1">إجمالي المنتجات</p>
+                            <h3 id="stat-total-items" class="text-3xl font-bold text-slate-800">0</h3>
+                        </div>
+                        <div class="p-3 bg-blue-50 text-blue-600 rounded-full">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-100 flex items-center justify-between">
+                        <div>
+                            <p class="text-slate-500 text-sm mb-1">قيمة المخزون</p>
+                            <h3 id="stat-total-value" class="text-3xl font-bold text-slate-800">0 د.ج</h3>
+                        </div>
+                        <div class="p-3 bg-green-50 text-green-600 rounded-full">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-100 flex items-center justify-between">
+                        <div>
+                            <p class="text-slate-500 text-sm mb-1">منخفضة المخزون</p>
+                            <h3 id="stat-low-stock" class="text-3xl font-bold text-red-600">0</h3>
+                        </div>
+                        <div class="p-3 bg-red-50 text-red-600 rounded-full">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-100 flex items-center justify-between">
+                        <div>
+                            <p class="text-slate-500 text-sm mb-1">أوشكت على الانتهاء</p>
+                            <h3 id="stat-expiring" class="text-3xl font-bold text-orange-600">0</h3>
+                        </div>
+                        <div class="p-3 bg-orange-50 text-orange-600 rounded-full">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activities & Low Stock -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Low Stock Alert -->
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
+                        <div class="p-5 border-b border-slate-100 flex justify-between items-center">
+                            <h3 class="font-bold text-slate-800">تنبيهات انخفاض المخزون</h3>
+                            <span class="text-xs bg-red-100 text-red-700 px-2 py-1 rounded-full">حرج</span>
+                        </div>
+                        <div class="overflow-x-auto flex-1">
+                            <table class="w-full text-sm text-right">
+                                <thead class="bg-slate-50 text-slate-500">
+                                    <tr>
+                                        <th class="p-3 font-medium">الاسم</th>
+                                        <th class="p-3 font-medium">الكمية</th>
+                                        <th class="p-3 font-medium">السعر</th>
+                                        <th class="p-3 font-medium">الحالة</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="low-stock-table-body" class="divide-y divide-slate-100">
+                                    <!-- Dynamic Content -->
+                                </tbody>
+                            </table>
+                            <div id="low-stock-empty" class="hidden p-8 text-center text-slate-400">
+                                لا يوجد تنبيهات حالياً
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Expiring Soon -->
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
+                        <div class="p-5 border-b border-slate-100 flex justify-between items-center">
+                            <h3 class="font-bold text-slate-800">أدوية ستنتهي صلاحيتها قريباً</h3>
+                            <span class="text-xs bg-orange-100 text-orange-700 px-2 py-1 rounded-full">تحذير</span>
+                        </div>
+                        <div class="overflow-x-auto flex-1">
+                            <table class="w-full text-sm text-right">
+                                <thead class="bg-slate-50 text-slate-500">
+                                    <tr>
+                                        <th class="p-3 font-medium">الاسم</th>
+                                        <th class="p-3 font-medium">تاريخ الانتهاء</th>
+                                        <th class="p-3 font-medium">الكمية</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="expiring-table-body" class="divide-y divide-slate-100">
+                                    <!-- Dynamic Content -->
+                                </tbody>
+                            </table>
+                            <div id="expiring-empty" class="hidden p-8 text-center text-slate-400">
+                                جميع التواريخ سليمة
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inventory View -->
+            <div id="view-inventory" class="flex-1 overflow-auto p-6 space-y-6 hidden">
+                <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-800">إدارة المخزون</h2>
+                        <p class="text-slate-500">عرض وتعديل وإضافة الأدوية</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="app.exportToCSV()" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 px-4 py-2 rounded-lg shadow-sm flex items-center gap-2 transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                            <span class="hidden md:inline">تصدير CSV</span>
+                        </button>
+                        <button onclick="app.openModal('add')" class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg shadow-sm flex items-center gap-2 transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                            </svg>
+                            <span>إضافة دواء جديد</span>
+                        </button>
+                    </div>
+                </header>
+
+                <!-- Filters -->
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 flex flex-col md:flex-row gap-4 items-center">
+                    <div class="relative w-full md:w-96">
+                        <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                        </span>
+                        <input type="text" id="search-input" oninput="app.filterInventory()" placeholder="بحث باسم الدواء أو الباركود..." class="w-full pr-10 pl-4 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500">
+                    </div>
+                    
+                    <select id="category-filter" onchange="app.filterInventory()" class="w-full md:w-auto px-4 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white">
+                        <option value="">جميع الفئات</option>
+                        <option value="مسكنات">مسكنات</option>
+                        <option value="مضادات حيوية">مضادات حيوية</option>
+                        <option value="فيتامينات">فيتامينات</option>
+                        <option value="معدات طبية">معدات طبية</option>
+                        <option value="عناية شخصية">عناية شخصية</option>
+                    </select>
+
+                    <select id="stock-filter" onchange="app.filterInventory()" class="w-full md:w-auto px-4 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white">
+                        <option value="">كل المخزون</option>
+                        <option value="low">منخفض</option>
+                        <option value="out">نفذت الكمية</option>
+                    </select>
+                </div>
+
+                <!-- Inventory Table -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right">
+                            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                                <tr>
+                                    <th class="p-4 font-bold">#</th>
+                                    <th class="p-4 font-bold">اسم الدواء</th>
+                                    <th class="p-4 font-bold">الفئة</th>
+                                    <th class="p-4 font-bold">السعر</th>
+                                    <th class="p-4 font-bold">الكمية</th>
+                                    <th class="p-4 font-bold">تاريخ الانتهاء</th>
+                                    <th class="p-4 font-bold">الحالة</th>
+                                    <th class="p-4 font-bold">إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inventory-table-body" class="divide-y divide-slate-100">
+                                <!-- Dynamic Rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="inventory-empty" class="hidden p-10 text-center flex flex-col items-center justify-center text-slate-500">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mb-4 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+                        </svg>
+                        <p class="text-lg">لا توجد نتائج مطابقة</p>
+                        <p class="text-sm mt-1">جرب تغيير مصطلحات البحث أو الفلتر</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports View (Placeholder) -->
+             <div id="view-reports" class="flex-1 overflow-auto p-6 space-y-6 hidden">
+                <header class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-800">التقارير والإحصائيات</h2>
+                        <p class="text-slate-500">تحليل الأداء والمبيعات</p>
+                    </div>
+                </header>
+                
+                <div class="bg-white p-12 rounded-xl shadow-sm border border-slate-100 text-center">
+                    <div class="inline-block p-4 bg-teal-50 rounded-full mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-teal-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">قريباً...</h3>
+                    <p class="text-slate-500">يتم العمل على تطوير قسم التقارير المتقدمة في النسخة القادمة.</p>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Modal Form for Add/Edit -->
+    <div id="modal-form" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-hidden transform transition-all scale-100">
+            <div class="bg-teal-700 p-4 flex justify-between items-center text-white">
+                <h3 id="modal-title" class="text-lg font-bold">إضافة دواء جديد</h3>
+                <button onclick="app.closeModal()" class="hover:bg-white/20 p-1 rounded transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <form id="medicine-form" onsubmit="app.saveMedicine(event)" class="p-6 space-y-4">
+                <input type="hidden" id="item-id">
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-1 col-span-2">
+                        <label class="block text-sm font-medium text-slate-700">اسم الدواء</label>
+                        <input type="text" id="item-name" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
+                    </div>
+                    
+                    <div class="space-y-1">
+                        <label class="block text-sm font-medium text-slate-700">الفئة</label>
+                        <select id="item-category" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 bg-white">
+                            <option value="مسكنات">مسكنات</option>
+                            <option value="مضادات حيوية">مضادات حيوية</option>
+                            <option value="فيتامينات">فيتامينات</option>
+                            <option value="معدات طبية">معدات طبية</option>
+                            <option value="عناية شخصية">عناية شخصية</option>
+                            <option value="أخرى">أخرى</option>
+                        </select>
+                    </div>
+
+                    <div class="space-y-1">
+                        <label class="block text-sm font-medium text-slate-700">السعر (د.ج)</label>
+                        <input type="number" id="item-price" min="0" step="0.01" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500">
+                    </div>
+
+                    <div class="space-y-1">
+                        <label class="block text-sm font-medium text-slate-700">الكمية</label>
+                        <input type="number" id="item-quantity" min="0" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500">
+                    </div>
+
+                    <div class="space-y-1">
+                        <label class="block text-sm font-medium text-slate-700">تاريخ الانتهاء</label>
+                        <input type="date" id="item-expiry" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500">
+                    </div>
+                </div>
+
+                <div class="pt-4 flex justify-end gap-3">
+                    <button type="button" onclick="app.closeModal()" class="px-4 py-2 text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors">إلغاء</button>
+                    <button type="submit" class="px-6 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg shadow-sm transition-colors">حفظ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-4 left-4 transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+        <div class="bg-slate-800 text-white px-6 py-3 rounded-lg shadow-lg flex items-center gap-3">
+            <span id="toast-icon">✅</span>
+            <span id="toast-message">تمت العملية بنجاح</span>
+        </div>
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Mock Data Generator
+        const generateMockData = () => {
+            return [
+                { id: 1, name: "باراسيتامول 500ملغ", category: "مسكنات", price: 150, quantity: 45, expiry: "2025-12-01" },
+                { id: 2, name: "أموكسيسيلين", category: "مضادات حيوية", price: 420, quantity: 12, expiry: "2024-08-15" },
+                { id: 3, name: "فيتامين سي فوار", category: "فيتامينات", price: 280, quantity: 8, expiry: "2026-01-20" },
+                { id: 4, name: "إيبوبروفين 400", category: "مسكنات", price: 190, quantity: 5, expiry: "2024-11-10" },
+                { id: 5, name: "كمامات طبية", category: "معدات طبية", price: 50, quantity: 200, expiry: "2030-01-01" },
+                { id: 6, name: "معقم يدين", category: "عناية شخصية", price: 350, quantity: 3, expiry: "2025-05-15" },
+                { id: 7, name: "أسبيرين 100", category: "مسكنات", price: 120, quantity: 60, expiry: "2024-04-10" },
+                { id: 8, name: "شراب للسعال", category: "أخرى", price: 250, quantity: 15, expiry: "2024-09-30" },
+            ];
+        };
+
+        const app = {
+            data: [],
+            currentView: 'dashboard',
+            
+            init() {
+                // Initialize Data
+                const storedData = localStorage.getItem('pharmacyInventory');
+                if (storedData) {
+                    this.data = JSON.parse(storedData);
+                } else {
+                    this.data = generateMockData();
+                    this.saveToStorage();
+                }
+
+                // Initial Render
+                this.renderDashboard();
+                this.renderInventory();
+                
+                // Set Date
+                const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                document.getElementById('current-date').textContent = new Date().toLocaleDateString('ar-DZ', dateOptions);
+            },
+
+            saveToStorage() {
+                localStorage.setItem('pharmacyInventory', JSON.stringify(this.data));
+                this.renderDashboard(); // Update stats
+                this.renderInventory(); // Update list
+            },
+
+            resetData() {
+                if(confirm('هل أنت متأكد من إعادة تعيين البيانات؟ سيتم حذف جميع التغييرات.')) {
+                    this.data = generateMockData();
+                    this.saveToStorage();
+                    this.showToast('تم إعادة تعيين البيانات', 'success');
+                }
+            },
+
+            setView(viewName) {
+                // Hide all views
+                document.querySelectorAll('[id^="view-"]').forEach(el => el.classList.add('hidden'));
+                
+                // Show selected view
+                document.getElementById(`view-${viewName}`).classList.remove('hidden');
+                
+                // Update nav active state
+                document.querySelectorAll('nav button').forEach(btn => {
+                    btn.classList.remove('bg-teal-700', 'text-white', 'shadow-sm');
+                    btn.classList.add('text-teal-100');
+                });
+                const activeBtn = document.getElementById(`nav-${viewName}`);
+                activeBtn.classList.remove('text-teal-100');
+                activeBtn.classList.add('bg-teal-700', 'text-white', 'shadow-sm');
+
+                this.currentView = viewName;
+            },
+
+            renderDashboard() {
+                // Stats
+                const totalItems = this.data.length;
+                const totalValue = this.data.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+                const lowStock = this.data.filter(item => item.quantity < 10).length;
+                
+                const today = new Date();
+                const threeMonthsFromNow = new Date();
+                threeMonthsFromNow.setMonth(today.getMonth() + 3);
+                
+                const expiring = this.data.filter(item => {
+                    const expDate = new Date(item.expiry);
+                    return expDate <= threeMonthsFromNow && expDate >= today;
+                }).length;
+
+                document.getElementById('stat-total-items').textContent = totalItems;
+                document.getElementById('stat-total-value').textContent = totalValue.toLocaleString() + ' د.ج';
+                document.getElementById('stat-low-stock').textContent = lowStock;
+                document.getElementById('stat-expiring').textContent = expiring;
+
+                // Low Stock Table
+                const lowStockItems = this.data.filter(item => item.quantity < 10).sort((a,b) => a.quantity - b.quantity).slice(0, 5);
+                const lowStockTbody = document.getElementById('low-stock-table-body');
+                lowStockTbody.innerHTML = '';
+                
+                if (lowStockItems.length === 0) {
+                    document.getElementById('low-stock-empty').classList.remove('hidden');
+                } else {
+                    document.getElementById('low-stock-empty').classList.add('hidden');
+                    lowStockItems.forEach(item => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td class="p-3 font-medium text-slate-700">${item.name}</td>
+                            <td class="p-3 font-bold ${item.quantity === 0 ? 'text-red-600' : 'text-orange-500'}">${item.quantity}</td>
+                            <td class="p-3 text-slate-500">${item.price}</td>
+                            <td class="p-3">
+                                <span class="px-2 py-1 rounded text-xs font-medium ${item.quantity === 0 ? 'bg-red-100 text-red-700' : 'bg-orange-100 text-orange-700'}">
+                                    ${item.quantity === 0 ? 'نفذت' : 'منخفض'}
+                                </span>
+                            </td>
+                        `;
+                        lowStockTbody.appendChild(tr);
+                    });
+                }
+
+                // Expiring Table
+                const expiringItems = this.data.filter(item => {
+                    const expDate = new Date(item.expiry);
+                    return expDate <= threeMonthsFromNow;
+                }).sort((a,b) => new Date(a.expiry) - new Date(b.expiry)).slice(0, 5);
+
+                const expiringTbody = document.getElementById('expiring-table-body');
+                expiringTbody.innerHTML = '';
+
+                if (expiringItems.length === 0) {
+                    document.getElementById('expiring-empty').classList.remove('hidden');
+                } else {
+                    document.getElementById('expiring-empty').classList.add('hidden');
+                    expiringItems.forEach(item => {
+                        const tr = document.createElement('tr');
+                        const isExpired = new Date(item.expiry) < new Date();
+                        tr.innerHTML = `
+                            <td class="p-3 font-medium text-slate-700">${item.name}</td>
+                            <td class="p-3 ${isExpired ? 'text-red-600 font-bold' : 'text-orange-600'}">${item.expiry}</td>
+                            <td class="p-3 text-slate-500">${item.quantity}</td>
+                        `;
+                        expiringTbody.appendChild(tr);
+                    });
+                }
+            },
+
+            renderInventory(filteredData = null) {
+                const dataToRender = filteredData || this.data;
+                const tbody = document.getElementById('inventory-table-body');
+                tbody.innerHTML = '';
+
+                if (dataToRender.length === 0) {
+                    document.getElementById('inventory-empty').classList.remove('hidden');
+                } else {
+                    document.getElementById('inventory-empty').classList.add('hidden');
+                    dataToRender.forEach(item => {
+                        let statusClass = 'bg-green-100 text-green-700';
+                        let statusText = 'متوفر';
+                        
+                        if (item.quantity === 0) {
+                            statusClass = 'bg-red-100 text-red-700';
+                            statusText = 'نفذت الكمية';
+                        } else if (item.quantity < 10) {
+                            statusClass = 'bg-orange-100 text-orange-700';
+                            statusText = 'منخفض';
+                        }
+
+                        const tr = document.createElement('tr');
+                        tr.className = 'hover:bg-slate-50 transition-colors';
+                        tr.innerHTML = `
+                            <td class="p-4 text-slate-500 text-sm">#${item.id}</td>
+                            <td class="p-4 font-bold text-slate-700">${item.name}</td>
+                            <td class="p-4">
+                                <span class="px-2 py-1 bg-slate-100 text-slate-600 rounded text-xs">${item.category}</span>
+                            </td>
+                            <td class="p-4 font-medium text-slate-700">${item.price} د.ج</td>
+                            <td class="p-4 text-slate-700">${item.quantity}</td>
+                            <td class="p-4 text-slate-500 text-sm">${item.expiry}</td>
+                            <td class="p-4">
+                                <span class="px-2 py-1 rounded text-xs font-bold ${statusClass}">${statusText}</span>
+                            </td>
+                            <td class="p-4 flex gap-2">
+                                <button onclick="app.openModal('edit', ${item.id})" class="p-1 text-blue-600 hover:bg-blue-50 rounded transition-colors" title="تعديل">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                    </svg>
+                                </button>
+                                <button onclick="app.deleteItem(${item.id})" class="p-1 text-red-600 hover:bg-red-50 rounded transition-colors" title="حذف">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                }
+            },
+
+            filterInventory() {
+                const searchTerm = document.getElementById('search-input').value.toLowerCase();
+                const categoryFilter = document.getElementById('category-filter').value;
+                const stockFilter = document.getElementById('stock-filter').value;
+
+                const filtered = this.data.filter(item => {
+                    const matchesSearch = item.name.toLowerCase().includes(searchTerm) || 
+                                          item.id.toString().includes(searchTerm);
+                    const matchesCategory = categoryFilter === '' || item.category === categoryFilter;
+                    
+                    let matchesStock = true;
+                    if (stockFilter === 'low') matchesStock = item.quantity < 10 && item.quantity > 0;
+                    if (stockFilter === 'out') matchesStock = item.quantity === 0;
+
+                    return matchesSearch && matchesCategory && matchesStock;
+                });
+
+                this.renderInventory(filtered);
+            },
+
+            openModal(mode, id = null) {
+                const modal = document.getElementById('modal-form');
+                const title = document.getElementById('modal-title');
+                const form = document.getElementById('medicine-form');
+                
+                modal.classList.remove('hidden');
+                
+                if (mode === 'edit') {
+                    const item = this.data.find(i => i.id === id);
+                    if (!item) return;
+
+                    title.textContent = 'تعديل بيانات الدواء';
+                    document.getElementById('item-id').value = item.id;
+                    document.getElementById('item-name').value = item.name;
+                    document.getElementById('item-category').value = item.category;
+                    document.getElementById('item-price').value = item.price;
+                    document.getElementById('item-quantity').value = item.quantity;
+                    document.getElementById('item-expiry').value = item.expiry;
+                } else {
+                    title.textContent = 'إضافة دواء جديد';
+                    form.reset();
+                    document.getElementById('item-id').value = '';
+                    
+                    // Set default date to today + 1 year
+                    const d = new Date();
+                    d.setFullYear(d.getFullYear() + 1);
+                    document.getElementById('item-expiry').valueAsDate = d;
+                }
+            },
+
+            closeModal() {
+                document.getElementById('modal-form').classList.add('hidden');
+            },
+
+            saveMedicine(e) {
+                e.preventDefault();
+                
+                const id = document.getElementById('item-id').value;
+                const name = document.getElementById('item-name').value;
+                const category = document.getElementById('item-category').value;
+                const price = parseFloat(document.getElementById('item-price').value);
+                const quantity = parseInt(document.getElementById('item-quantity').value);
+                const expiry = document.getElementById('item-expiry').value;
+
+                if (id) {
+                    // Edit
+                    const index = this.data.findIndex(i => i.id == id);
+                    if (index !== -1) {
+                        this.data[index] = { ...this.data[index], name, category, price, quantity, expiry };
+                        this.showToast('تم تحديث البيانات بنجاح', 'success');
+                    }
+                } else {
+                    // Add
+                    const newId = this.data.length > 0 ? Math.max(...this.data.map(i => i.id)) + 1 : 1;
+                    this.data.push({ id: newId, name, category, price, quantity, expiry });
+                    this.showToast('تمت إضافة الدواء بنجاح', 'success');
+                }
+
+                this.saveToStorage();
+                this.closeModal();
+            },
+
+            deleteItem(id) {
+                if (confirm('هل أنت متأكد من حذف هذا العنصر؟ لا يمكن التراجع عن هذا الإجراء.')) {
+                    this.data = this.data.filter(item => item.id !== id);
+                    this.saveToStorage();
+                    this.showToast('تم حذف العنصر', 'warning');
+                }
+            },
+
+            exportToCSV() {
+                if (this.data.length === 0) {
+                    this.showToast('لا توجد بيانات لتصديرها', 'warning');
+                    return;
+                }
+
+                // CSV Header
+                const headers = ['معرف', 'اسم الدواء', 'الفئة', 'السعر', 'الكمية', 'تاريخ الانتهاء'];
+                
+                // CSV Rows
+                const rows = this.data.map(item => [
+                    item.id,
+                    `"${item.name}"`, // Quote strings to handle commas
+                    item.category,
+                    item.price,
+                    item.quantity,
+                    item.expiry
+                ]);
+
+                // Combine to CSV string with BOM for Arabic support in Excel
+                const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+
+                // Create download link
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.setAttribute('href', url);
+                link.setAttribute('download', `inventory_export_${new Date().toISOString().slice(0,10)}.csv`);
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                this.showToast('تم تصدير البيانات بنجاح', 'success');
+            },
+
+            showToast(message, type = 'success') {
+                const toast = document.getElementById('toast');
+                const msgEl = document.getElementById('toast-message');
+                const iconEl = document.getElementById('toast-icon');
+
+                msgEl.textContent = message;
+                iconEl.textContent = type === 'success' ? '✅' : (type === 'warning' ? '🗑️' : 'ℹ️');
+                
+                toast.classList.remove('translate-y-20', 'opacity-0');
+                
+                setTimeout(() => {
+                    toast.classList.add('translate-y-20', 'opacity-0');
+                }, 3000);
+            }
+        };
+
+        // Start App
+        document.addEventListener('DOMContentLoaded', () => {
+            app.init();
+        });
+    </script>
+</body>
+</html>
